@@ -76,6 +76,9 @@ class LifecycleStateStore:
             str(self.db_path),
             timeout=30.0,
             check_same_thread=False,
+            # Concurrent readers can race when reusing a cached statement on
+            # this shared connection (CPython gh-118172). Prepare per query.
+            cached_statements=0,
             isolation_level=None,
         )
         refuse_schema_version_too_new(self._conn)
